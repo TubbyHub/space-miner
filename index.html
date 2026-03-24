@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>🚀 Idle Space Miner</title>
+<style>
+  body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: radial-gradient(circle at top, #0b0f2a, #000);
+    color: #fff;
+    text-align: center;
+  }
+  h1 { margin: 10px; }
+  #game {
+    max-width: 800px;
+    margin: auto;
+    padding: 10px;
+  }
+  .panel {
+    border: 1px solid #444;
+    padding: 10px;
+    margin: 10px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.05);
+  }
+  button {
+    padding: 10px;
+    margin: 5px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+    background: #1e90ff;
+    color: white;
+    font-weight: bold;
+  }
+  button:disabled {
+    background: #555;
+    cursor: not-allowed;
+  }
+</style>
+</head>
+<body>
+
+<div id="game">
+  <h1>🚀 Idle Space Miner</h1>
+
+  <div class="panel">
+    <h2>⚡ Energy: <span id="energy">0</span></h2>
+    <h3>⚙️ Per Second: <span id="eps">0</span></h3>
+    <button onclick="clickEnergy()">🚀 Boost</button>
+  </div>
+
+  <div class="panel">
+    <h2>🛠 Upgrades</h2>
+    <button onclick="buy('miner')">⛏ Miner (<span id="minerCost"></span>)</button><br>
+    <button onclick="buy('drone')">🤖 Drone (<span id="droneCost"></span>)</button><br>
+    <button onclick="buy('reactor')">🔋 Reactor (<span id="reactorCost"></span>)</button>
+  </div>
+
+  <div class="panel">
+    <h2>🌌 Warp (Prestige)</h2>
+    <p>Reset everything for permanent boost</p>
+    <button onclick="warp()">🌀 Warp</button>
+    <p>Warp Bonus: x<span id="warpBonus">1</span></p>
+  </div>
+</div>
+
+<script>
+let energy = 0;
+let miners = 0;
+let drones = 0;
+let reactors = 0;
+
+let warpCount = 0;
+
+let costs = {
+  miner: 10,
+  drone: 100,
+  reactor: 1000
+};
+
+function getEPS() {
+  return (
+    miners * 1 +
+    drones * 5 +
+    reactors * 20
+  ) * (1 + warpCount * 0.5);
+}
+
+function updateUI() {
+  document.getElementById("energy").innerText = Math.floor(energy);
+  document.getElementById("eps").innerText = getEPS().toFixed(1);
+
+  document.getElementById("minerCost").innerText = Math.floor(costs.miner);
+  document.getElementById("droneCost").innerText = Math.floor(costs.drone);
+  document.getElementById("reactorCost").innerText = Math.floor(costs.reactor);
+
+  document.getElementById("warpBonus").innerText = (1 + warpCount * 0.5).toFixed(1);
+}
+
+function clickEnergy() {
+  energy += 1 * (1 + warpCount * 0.5);
+}
+
+function buy(type) {
+  if (energy >= costs[type]) {
+    energy -= costs[type];
+
+    if (type === "miner") miners++;
+    if (type === "drone") drones++;
+    if (type === "reactor") reactors++;
+
+    costs[type] *= 1.15;
+  }
+}
+
+function warp() {
+  if (energy >= 10000) {
+    warpCount++;
+    energy = 0;
+    miners = 0;
+    drones = 0;
+    reactors = 0;
+
+    costs = {
+      miner: 10,
+      drone: 100,
+      reactor: 1000
+    };
+  }
+}
+
+setInterval(() => {
+  energy += getEPS() / 10;
+  updateUI();
+}, 100);
+
+updateUI();
+</script>
+
+</body>
+</html>
